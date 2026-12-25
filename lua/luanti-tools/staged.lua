@@ -202,7 +202,13 @@ function M.run(args, opts, on_preview)
   local root = project.root
   local scope = not opts.whole and project.mod and project.mod.root or root
   local copy = util.data_dir('tmp', 'staged-' .. vim.uv.hrtime())
-  local function cleanup() vim.fn.delete(copy, 'rf') end
+  local leaving
+  local function cleanup()
+    vim.fn.delete(copy, 'rf')
+    if leaving then pcall(vim.api.nvim_del_autocmd, leaving) end
+    leaving = nil
+  end
+  leaving = vim.api.nvim_create_autocmd('VimLeavePre', { callback = function() vim.fn.delete(copy, 'rf') end })
   local ok, files = pcall(copy_project, root, copy)
   if not ok then
     cleanup()

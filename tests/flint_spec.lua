@@ -138,6 +138,16 @@ Test('does not overwrite files that changed after the preview', function()
   Eq({}, vim.fn.readdir(vim.fn.stdpath 'data' .. '/luanti-tools/tmp'))
 end)
 
+Test('leaves no copy behind when Neovim quits', function()
+  vim.cmd('edit! ' .. init)
+  open_preview { 'modernize' }
+  local tmp = vim.fn.stdpath 'data' .. '/luanti-tools/tmp'
+  Eq(1, #vim.fn.readdir(tmp))
+  vim.api.nvim_exec_autocmds('VimLeavePre', {})
+  Eq({}, vim.fn.readdir(tmp))
+  vim.cmd.normal 'q'
+end)
+
 Test('wants unsaved changes to be saved first', function()
   vim.cmd('edit! ' .. init)
   vim.api.nvim_buf_set_lines(0, 0, 0, false, { '-- more' })
