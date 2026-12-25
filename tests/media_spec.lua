@@ -127,3 +127,14 @@ Test('leaves other .mts files alone', function()
   vim.cmd 'silent write'
   Eq('changed\n', Read(mod .. '/schems/video.mts'))
 end)
+
+Test('does not turn big schematics into text', function()
+  local err = Await(function(done) flint.convert(mod .. '/schems/s.we', mod .. '/schems/big.mts', {}, done) end)
+  Eq(nil, err)
+  require('luanti-tools.schematic').max_size = 10
+  local before = Read(mod .. '/schems/big.mts')
+  vim.cmd('edit! ' .. mod .. '/schems/big.mts')
+  Eq('', vim.bo.buftype)
+  Has(Notes[#Notes].msg, 'too big')
+  Eq(before, Read(mod .. '/schems/big.mts'))
+end)

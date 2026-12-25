@@ -4,6 +4,7 @@ local flint = require 'luanti-tools.flint'
 local util = require 'luanti-tools.util'
 
 local M = {}
+M.max_size = 2000000
 
 local function temporary() return util.data_dir('tmp', 'schematic-' .. vim.uv.hrtime()) end
 
@@ -63,7 +64,9 @@ local function load(buf)
   local err = convert(path, dir .. '/s.lua')
   local text = not err and util.read(dir .. '/s.lua') or nil
   vim.fn.delete(dir, 'rf')
-  if not text then return util.warn('cannot show this schematic as text: ' .. vim.trim(err or '')) end
+  if not text then return util.warn('cannot show this schematic as text: ' .. vim.trim(err or ''):gsub('^error: ', ''):gsub(vim.pesc(path) .. ': ', '')) end
+  -- Whole maps become so much text that Neovim is no fun any more.
+  if #text > M.max_size then return util.notify(('this schematic is too big to edit as text (%.0f MB); `:Luanti convert .lua` writes it to a file'):format(#text / 1e6)) end
 
   local undolevels = vim.bo[buf].undolevels
   vim.bo[buf].undolevels = -1

@@ -119,6 +119,8 @@ of your `minetest.conf`.
 
 - Item names are found by reading the code. Names put together at runtime are
   missing.
+- Schematics open as text if they have at most 91 different nodes, which is
+  Flint's limit, and make no more than 2 MB of text. Others open as they are.
 - Previews show PNG files without interlacing, and leave out texture modifiers
   other than `^`.
 
