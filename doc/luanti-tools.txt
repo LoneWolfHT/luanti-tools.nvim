@@ -1,0 +1,125 @@
+*luanti-tools.txt*  Tools for Luanti mods, games and texture packs
+
+==============================================================================
+CONTENTS                                              *luanti-tools-contents*
+
+  1. Projects ......................... |luanti-tools-projects|
+  2. Commands ......................... |:Luanti|
+  3. Options .......................... |luanti-tools-options|
+  4. Types ............................ |luanti-tools-types|
+  5. Flint ............................ |luanti-tools-flint|
+  6. Running .......................... |luanti-tools-run|
+  7. Limits ........................... |luanti-tools-limits|
+
+==============================================================================
+1. PROJECTS                                           *luanti-tools-projects*
+
+Everything works per project: the outermost game, modpack, mod or texture pack
+that a file is in, found by its `.conf` file. In files outside of a project the
+plugin does nothing.
+
+==============================================================================
+2. COMMANDS                                                         *:Luanti*
+
+`:Luanti` alone shows a list.
+
+docs [text]               search the Lua API docs
+lookup [name]             docs of the name under the cursor
+docs-version [version]    choose the docs and types of this project: a release,
+                          `latest`, `master`, `local` (next to `run.bin`) or
+                          `default` (the option)
+docs-update               download the docs again
+items                     jump to a registered item
+preview                   show the texture under the cursor
+
+lint                      lint the project into the quickfix list
+format [project]          format this file, or everything after a preview
+modernize [project]       replace outdated code in this mod or the project
+generate [project]        update translation templates, versions and so on
+convert [input] {output} [scale=n]
+                          convert a file; the output may be only an extension:
+                          `:Luanti convert .glb`
+install-flint             download or update Flint
+
+run                       start the project in Luanti
+server                    the same without a window
+stop, restart
+errors                    Lua errors of the last run as a quickfix list
+log                       the log of the last run, or else Luanti's own.
+                          `f` chooses which messages are shown, <CR> opens the
+                          file in a line.
+
+new [kind] [folder]       create a mod, modpack, game or texture_pack
+
+`modernize`, `generate` and `format project` work on a copy and show a diff.
+There, `a` applies everything, <CR> the file under the cursor, `q` nothing.
+
+==============================================================================
+3. OPTIONS                                             *luanti-tools-options*
+
+With their defaults: >lua
+
+  require('luanti-tools').setup {
+    docs = {
+      version = 'latest',     -- see `docs-version`
+      auto_download = true,   -- fetch docs from GitHub when first needed
+    },
+    lua_ls = {
+      enable = true,
+      settings = {},          -- merged into `Lua` in Luanti projects
+    },
+    flint = {
+      bin = nil,              -- path; default: PATH, or `install-flint`
+      lint = true,            -- when a file is opened or saved
+      -- Severity of single lints, or false to hide them.
+      severity = { luanti_minetest_global = vim.diagnostic.severity.HINT },
+    },
+    formspec = { highlight = true },
+    preview = { images = true, max_width = 64 },
+    schematics = true,        -- edit .mts files as text
+    run = {
+      bin = nil,              -- path; default: `luanti` on PATH
+      game = nil,             -- to test mods in; default: devtest or
+                              -- minetest_game
+      args = {},
+      open_quickfix = true,   -- after a run with Lua errors
+    },
+    mod_paths = {},           -- folders with more mods, for dependencies
+  }
+<
+==============================================================================
+4. TYPES                                                 *luanti-tools-types*
+
+In Luanti projects lua_ls gets type definitions instead of Neovim's own files.
+They are made from `lua_api.md` of the chosen version, so functions that this
+version does not have are unknown. Projects with a `.luarc.json` are left alone.
+
+==============================================================================
+5. FLINT                                                 *luanti-tools-flint*
+
+Flint reads only the `flint.toml` in the folder it runs in. The plugin lints
+from the nearest package that has one. Without one it lints single mods, which
+also finds missing dependencies. Globals from elsewhere go in `flint.toml`: >
+
+  [linter]
+  globals = ["my_global"]
+<
+`require('luanti-tools.flint').conform` is a formatter for conform.nvim.
+
+==============================================================================
+6. RUNNING                                                 *luanti-tools-run*
+
+Worlds are in `stdpath('data')/luanti-tools/worlds`, one for each project. Delete
+the folder to start anew. Mods are linked into the world together with the
+dependencies found beside them and in `mod_paths`. Texture packs run with a copy
+of your `minetest.conf`.
+
+==============================================================================
+7. LIMITS                                               *luanti-tools-limits*
+
+- Item names are found by reading the code. Names put together at runtime are
+  missing.
+- Previews show PNG files without interlacing, and leave out texture modifiers
+  other than `^`.
+
+vim:tw=78:ts=8:ft=help:norl:
