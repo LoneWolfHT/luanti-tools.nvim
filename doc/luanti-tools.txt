@@ -1,5 +1,7 @@
 *luanti-tools.txt*  Tools for Luanti mods, games and texture packs
 
+This help is AI-written, like the plugin it describes.
+
 ==============================================================================
 CONTENTS                                              *luanti-tools-contents*
 

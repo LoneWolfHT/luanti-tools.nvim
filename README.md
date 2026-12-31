@@ -1,5 +1,7 @@
 # luanti-tools.nvim
 
+> **AI-written**, like the code it describes.
+
 Tools for [Luanti](https://www.luanti.org) mods, games, modpacks, texture packs and their configuration files.
 
 - **Types for the Lua API** in lua_ls, made from the docs of the Luanti version you choose (5.0 and newer), with the code of the mods you depend on
